@@ -13,3 +13,14 @@ is partitioned by discrete categorical keys and **sparse** within each partition
   best" claim with a reproducible cross-validation metric.
 
 See [`research-plan.md`](research-plan.md) for the full plan.
+
+## Benchmark
+
+[`benchmark.py`](benchmark.py) ranks off-the-shelf interpolators and
+non-parametric regressors by per-bucket leave-one-out CV, and reports per-axis
+monotonicity. See Appendix A of the plan for the method list.
+
+```
+pip install -r requirements.txt
+python benchmark.py data.csv --min-pts 6 --knn 5
+```

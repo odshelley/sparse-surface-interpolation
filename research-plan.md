@@ -187,3 +187,43 @@ isolate one axis at roughly fixed values of the other:
 
 - Actual column names / a sample row, to finalise the scripts.
 - The expected monotone direction per key group (Step 0).
+
+## Appendix A — Candidate methods (off-the-shelf)
+
+All run through the same per-bucket leave-one-out harness in
+[`benchmark.py`](benchmark.py); none shares information across buckets and none
+needs a regular grid.
+
+**Scattered interpolators (scipy.interpolate)**
+
+- `LinearNDInterpolator` — Delaunay + barycentric; the working baseline.
+- `NearestNDInterpolator` — k=1; use only as an out-of-hull extrapolation fallback.
+- `CloughTocher2DInterpolator` — C¹ cubic on the triangulation; the correct
+  scattered-data "cubic" (fairer than tensor-product cubic).
+- `RBFInterpolator` — meshless. Parameter-light kernels: `thin_plate_spline`
+  (no shape parameter) and `linear` (RBF cousin of the baseline). `smoothing > 0`
+  regularizes instead of interpolating exactly. (Not a GP.)
+
+**Neighbour regression (sklearn)**
+
+- `KNeighborsRegressor(weights="distance")` — robust where triangulation is
+  fragile; piecewise-constant-ish with flat extrapolation; cap `k` at points
+  available.
+- `RadiusNeighborsRegressor` — by radius; awkward under varying density.
+
+**Monotonicity-enforcing (diagnostic only)**
+
+- `sklearn.isotonic.IsotonicRegression` — exact 1D monotone fit per axis.
+- `HistGradientBoostingRegressor(monotonic_cst=...)` — enforces per-feature
+  monotonicity, but is data-starved per bucket and shares information across
+  buckets when pooled (a non-goal). Use to check whether a monotone fit is even
+  competitive, not as a shipping candidate.
+
+**Deliberately excluded**
+
+- Legacy `scipy.interpolate.Rbf` (superseded by `RBFInterpolator`).
+- `SmoothBivariateSpline` / `bisplrep` (oscillate on sparse, uneven nodes).
+- `RandomForest` / `DecisionTree` (blocky, flat extrapolation, pooling issues).
+- `MLPRegressor`, Gaussian Processes, and cross-bucket kernel methods (non-goals).
+
+Run: `python benchmark.py data.csv --min-pts 6 --knn 5`
