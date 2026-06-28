@@ -1,0 +1,24 @@
+# Never commit data — keep the actual surface out of the repo
+*.csv
+*.parquet
+*.feather
+*.pkl
+*.npy
+*.npz
+*.h5
+*.hdf5
+data/
+*.xlsx
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+.python-version
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
